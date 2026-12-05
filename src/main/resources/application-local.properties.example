@@ -1,0 +1,36 @@
+# Plantilla para credenciales locales (NO versionar el archivo sin .example)
+# Copiar como application-local.properties y rellenar con valores reales.
+
+# MySQL local del adaptador de usuarios
+db.host=127.0.0.1
+db.port=3306
+db.name=users_management
+db.username=root
+db.password=
+
+# Persistencia de productos: memory | postgresql
+product.persistence=postgresql
+
+# Supabase (PostgreSQL remoto)
+product.db.host=db.TU_PROYECTO.supabase.co
+product.db.port=5432
+product.db.name=postgres
+product.db.username=postgres
+product.db.password=TU_PASSWORD_SUPABASE
+supabase.db.host=db.TU_PROYECTO.supabase.co
+supabase.db.port=5432
+supabase.db.name=postgres
+supabase.db.username=postgres
+supabase.db.password=TU_PASSWORD_SUPABASE
+supabase.db.sslmode=require
+
+# SMTP (Brevo)
+smtp.host=smtp-brevo.example
+smtp.port=587
+smtp.username=TU_CLAVE_SMTP
+smtp.password=TU_PASSWORD_SMTP
+smtp.from.address=remitente@correo.com
+smtp.from.name=Gestion de Usuarios
+
+# Destinatario de prueba de las notificaciones
+report.notification.email=destino.prueba@correo.com

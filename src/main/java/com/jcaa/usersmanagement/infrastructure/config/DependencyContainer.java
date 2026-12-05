@@ -1,5 +1,6 @@
 package com.jcaa.usersmanagement.infrastructure.config;
 
+import com.jcaa.usersmanagement.application.port.in.CeaQueryUseCase;
 import com.jcaa.usersmanagement.application.port.in.CreateProductUseCase;
 import com.jcaa.usersmanagement.application.port.in.CreateUserUseCase;
 import com.jcaa.usersmanagement.application.port.in.DeleteProductUseCase;
@@ -21,6 +22,7 @@ import com.jcaa.usersmanagement.application.port.out.GetProductByIdPort;
 import com.jcaa.usersmanagement.application.port.out.SaveProductPort;
 import com.jcaa.usersmanagement.application.port.out.SearchProductsPort;
 import com.jcaa.usersmanagement.application.port.out.UpdateProductPort;
+import com.jcaa.usersmanagement.application.service.CeaQueryService;
 import com.jcaa.usersmanagement.application.service.CreateProductService;
 import com.jcaa.usersmanagement.application.service.CreateUserService;
 import com.jcaa.usersmanagement.application.service.DeleteProductService;
@@ -41,6 +43,7 @@ import com.jcaa.usersmanagement.infrastructure.adapter.persistence.config.Databa
 import com.jcaa.usersmanagement.infrastructure.adapter.persistence.config.DatabaseConnectionFactory;
 import com.jcaa.usersmanagement.infrastructure.adapter.persistence.config.PostgresDatabaseConfig;
 import com.jcaa.usersmanagement.infrastructure.adapter.persistence.config.PostgresDatabaseConnectionFactory;
+import com.jcaa.usersmanagement.infrastructure.adapter.persistence.repository.CeaQueryJdbcAdapter;
 import com.jcaa.usersmanagement.infrastructure.adapter.persistence.repository.InMemoryProductRepositoryAdapter;
 import com.jcaa.usersmanagement.infrastructure.adapter.persistence.repository.PostgresProductRepositoryAdapter;
 import com.jcaa.usersmanagement.infrastructure.adapter.persistence.repository.UserRepositoryMySQL;
@@ -65,6 +68,12 @@ public final class DependencyContainer {
   private static final String PRODUCT_DB_USER = "product.db.username";
   private static final String PRODUCT_DB_PASSWORD = "product.db.password";
 
+  private static final String SUPABASE_DB_HOST = "supabase.db.host";
+  private static final String SUPABASE_DB_PORT = "supabase.db.port";
+  private static final String SUPABASE_DB_NAME = "supabase.db.name";
+  private static final String SUPABASE_DB_USER = "supabase.db.username";
+  private static final String SUPABASE_DB_PASSWORD = "supabase.db.password";
+
   private static final String SMTP_HOST = "smtp.host";
   private static final String SMTP_PORT = "smtp.port";
   private static final String SMTP_USER = "smtp.username";
@@ -74,6 +83,7 @@ public final class DependencyContainer {
 
   private final UserController userController;
   private final ProductController productController;
+  private final CeaQueryUseCase ceaQueryUseCase;
 
   public DependencyContainer() {
     final AppProperties properties = new AppProperties();
@@ -175,6 +185,19 @@ public final class DependencyContainer {
             getAllProductsUseCase,
             searchProductsUseCase,
             getLowStockProductsUseCase);
+
+    // Consultas analíticas del CEA contra la base remota (Supabase).
+    final PostgresDatabaseConfig supabaseConfig =
+        new PostgresDatabaseConfig(
+            properties.get(SUPABASE_DB_HOST),
+            properties.getInt(SUPABASE_DB_PORT),
+            properties.get(SUPABASE_DB_NAME),
+            properties.get(SUPABASE_DB_USER),
+            properties.get(SUPABASE_DB_PASSWORD));
+    final CeaQueryJdbcAdapter ceaQueryAdapter =
+        new CeaQueryJdbcAdapter(
+            PostgresDatabaseConnectionFactory.createConnection(supabaseConfig));
+    this.ceaQueryUseCase = new CeaQueryService(ceaQueryAdapter);
   }
 
   public UserController userController() {
@@ -183,6 +206,10 @@ public final class DependencyContainer {
 
   public ProductController productController() {
     return productController;
+  }
+
+  public CeaQueryUseCase ceaQueryUseCase() {
+    return ceaQueryUseCase;
   }
 
   private static Connection buildDatabaseConnection(final AppProperties properties) {
