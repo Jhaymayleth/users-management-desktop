@@ -57,7 +57,7 @@ public final class CeaReportHandler implements OperationHandler {
       console.printf("    [%d] %d. %s%n", id.numero(), id.numero(), id.enunciado());
     }
 
-    final int opcion = console.readInt("\n  Consulta (1-5): ");
+    final int opcion = console.readInt("\n  Consulta (3, 5, 6, 7 o 16): ");
     final CeaQueryId consulta = resolver(opcion);
     if (consulta == null) {
       console.println("  Consulta inválida. Volviendo al menú.");
