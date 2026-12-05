@@ -1,5 +1,9 @@
 package com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli;
 
+import com.jcaa.usersmanagement.application.port.in.CeaQueryUseCase;
+import com.jcaa.usersmanagement.application.port.out.EmailSenderPort;
+import com.jcaa.usersmanagement.application.service.ExportReportService;
+import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.handler.CeaReportHandler;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.handler.CreateProductHandler;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.handler.CreateUserHandler;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.handler.DeleteProductHandler;
@@ -44,6 +48,10 @@ public final class UserManagementCli {
 
   private final UserController userController;
   private final ProductController productController;
+  private final CeaQueryUseCase ceaQueryUseCase;
+  private final ExportReportService exportReportService;
+  private final EmailSenderPort emailSender;
+  private final String reportEmail;
   private final ConsoleIO console;
 
   public void start() {
@@ -108,6 +116,11 @@ public final class UserManagementCli {
     handlers.put(
         MenuOption.LOW_STOCK_PRODUCTS,
         new ListLowStockProductsHandler(productController, productPrinter));
+
+    handlers.put(
+        MenuOption.CEA_REPORTS,
+        new CeaReportHandler(
+            ceaQueryUseCase, exportReportService, emailSender, reportEmail, console));
 
     return handlers;
   }

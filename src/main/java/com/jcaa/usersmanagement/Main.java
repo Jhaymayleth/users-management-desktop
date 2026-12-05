@@ -18,6 +18,10 @@ public final class Main {
       new UserManagementCli(
               container.userController(),
               container.productController(),
+              container.ceaQueryUseCase(),
+              container.exportReportService(),
+              container.emailSender(),
+              container.reportEmail(),
               new ConsoleIO(scanner, System.out))
           .start();
     }

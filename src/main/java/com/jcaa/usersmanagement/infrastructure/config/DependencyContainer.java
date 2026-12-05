@@ -15,6 +15,7 @@ import com.jcaa.usersmanagement.application.port.in.SearchProductsUseCase;
 import com.jcaa.usersmanagement.application.port.in.UpdateProductUseCase;
 import com.jcaa.usersmanagement.application.port.in.UpdateUserUseCase;
 import com.jcaa.usersmanagement.application.port.out.DeleteProductPort;
+import com.jcaa.usersmanagement.application.port.out.EmailSenderPort;
 import com.jcaa.usersmanagement.application.port.out.GetAllProductsPort;
 import com.jcaa.usersmanagement.application.port.out.GetLowStockProductsPort;
 import com.jcaa.usersmanagement.application.port.out.GetProductByCodePort;
@@ -22,11 +23,13 @@ import com.jcaa.usersmanagement.application.port.out.GetProductByIdPort;
 import com.jcaa.usersmanagement.application.port.out.SaveProductPort;
 import com.jcaa.usersmanagement.application.port.out.SearchProductsPort;
 import com.jcaa.usersmanagement.application.port.out.UpdateProductPort;
+import com.jcaa.usersmanagement.application.port.out.ReportExporter;
 import com.jcaa.usersmanagement.application.service.CeaQueryService;
 import com.jcaa.usersmanagement.application.service.CreateProductService;
 import com.jcaa.usersmanagement.application.service.CreateUserService;
 import com.jcaa.usersmanagement.application.service.DeleteProductService;
 import com.jcaa.usersmanagement.application.service.DeleteUserService;
+import com.jcaa.usersmanagement.application.service.ExportReportService;
 import com.jcaa.usersmanagement.application.service.EmailNotificationService;
 import com.jcaa.usersmanagement.application.service.GetAllProductsService;
 import com.jcaa.usersmanagement.application.service.GetAllUsersService;
@@ -38,6 +41,9 @@ import com.jcaa.usersmanagement.application.service.SearchProductsService;
 import com.jcaa.usersmanagement.application.service.UpdateProductService;
 import com.jcaa.usersmanagement.application.service.UpdateUserService;
 import com.jcaa.usersmanagement.infrastructure.adapter.email.JavaMailEmailSenderAdapter;
+import com.jcaa.usersmanagement.infrastructure.adapter.export.ExcelReportExporter;
+import com.jcaa.usersmanagement.infrastructure.adapter.export.JsonReportExporter;
+import com.jcaa.usersmanagement.infrastructure.adapter.export.PdfReportExporter;
 import com.jcaa.usersmanagement.infrastructure.adapter.email.SmtpConfig;
 import com.jcaa.usersmanagement.infrastructure.adapter.persistence.config.DatabaseConfig;
 import com.jcaa.usersmanagement.infrastructure.adapter.persistence.config.DatabaseConnectionFactory;
@@ -51,6 +57,7 @@ import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.controller.Pro
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.controller.UserController;
 
 import java.sql.Connection;
+import java.util.List;
 import jakarta.validation.Validator;
 
 public final class DependencyContainer {
@@ -74,6 +81,8 @@ public final class DependencyContainer {
   private static final String SUPABASE_DB_USER = "supabase.db.username";
   private static final String SUPABASE_DB_PASSWORD = "supabase.db.password";
 
+  private static final String REPORT_EMAIL = "report.notification.email";
+
   private static final String SMTP_HOST = "smtp.host";
   private static final String SMTP_PORT = "smtp.port";
   private static final String SMTP_USER = "smtp.username";
@@ -84,15 +93,18 @@ public final class DependencyContainer {
   private final UserController userController;
   private final ProductController productController;
   private final CeaQueryUseCase ceaQueryUseCase;
+  private final ExportReportService exportReportService;
+  private final EmailSenderPort emailSender;
+  private final String reportEmail;
 
   public DependencyContainer() {
     final AppProperties properties = new AppProperties();
+    this.reportEmail = properties.get(REPORT_EMAIL);
 
     final Connection connection = buildDatabaseConnection(properties);
     final UserRepositoryMySQL userRepository = new UserRepositoryMySQL(connection);
 
-    final JavaMailEmailSenderAdapter emailSender =
-        new JavaMailEmailSenderAdapter(buildSmtpConfig(properties));
+    this.emailSender = new JavaMailEmailSenderAdapter(buildSmtpConfig(properties));
     final EmailNotificationService emailNotification = new EmailNotificationService(emailSender);
 
     // Construir Validator para las validaciones en la capa de aplicación
@@ -198,6 +210,11 @@ public final class DependencyContainer {
         new CeaQueryJdbcAdapter(
             PostgresDatabaseConnectionFactory.createConnection(supabaseConfig));
     this.ceaQueryUseCase = new CeaQueryService(ceaQueryAdapter);
+
+    // Strategy: un exportador por formato, seleccionado por el servicio de aplicación.
+    final List<ReportExporter> exporters =
+        List.of(new JsonReportExporter(), new ExcelReportExporter(), new PdfReportExporter());
+    this.exportReportService = new ExportReportService(exporters);
   }
 
   public UserController userController() {
@@ -210,6 +227,18 @@ public final class DependencyContainer {
 
   public CeaQueryUseCase ceaQueryUseCase() {
     return ceaQueryUseCase;
+  }
+
+  public ExportReportService exportReportService() {
+    return exportReportService;
+  }
+
+  public EmailSenderPort emailSender() {
+    return emailSender;
+  }
+
+  public String reportEmail() {
+    return reportEmail;
   }
 
   private static Connection buildDatabaseConnection(final AppProperties properties) {

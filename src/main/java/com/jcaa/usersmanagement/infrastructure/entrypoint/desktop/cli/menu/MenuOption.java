@@ -20,6 +20,7 @@ public enum MenuOption {
   UPDATE_PRODUCT(10, "Update product"),
   DELETE_PRODUCT(11, "Delete product"),
   LOW_STOCK_PRODUCTS(12, "List products about to run out"),
+  CEA_REPORTS(13, "CEA queries, export and notify"),
   EXIT(0, "Exit");
 
   private final int number;
