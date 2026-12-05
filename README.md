@@ -71,8 +71,10 @@ El adaptador `CeaQueryJdbcAdapter` implementa el puerto de salida `CeaQueryPort`
 
 ### Modelo relacional, DER y scripts
 
-El DER y el modelo relacional del CEA están en `db/supabase/ddl-dml.sql` (24 tablas y datos de prueba).
-Ese mismo archivo es el DDL/DML que se ejecuta en Supabase antes de iniciar la aplicación.
+El DER está en [`docs/der-lavadero.png`](docs/der-lavadero.png) y el modelo relacional completo en
+[`docs/modelo-relacional.md`](docs/modelo-relacional.md) (24 tablas y 36 llaves foráneas).
+Los scripts DDL/DML correspondientes están en `db/supabase/ddl-dml.sql`; ese mismo archivo se
+ejecuta en Supabase antes de iniciar la aplicación y coincide con ambos modelos.
 
 ### Configuración para el docente
 
